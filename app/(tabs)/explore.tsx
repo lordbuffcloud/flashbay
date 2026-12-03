@@ -1,5 +1,4 @@
 import { FlatList, RefreshControl, View } from "react-native";
-import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useDevices } from "@/hooks/useDevices";
 import { useFilteredDevices } from "@/hooks/useFilteredDevices";
@@ -11,22 +10,22 @@ import { CategoryChips } from "@/components/CategoryChips";
 import { SearchBar } from "@/components/SearchBar";
 import { CatalogStats } from "@/components/CatalogStats";
 import { ScreenShell } from "@/components/ScreenShell";
-import type { Device } from "@/types/Device";
+import { PageMetadata } from "@/components/PageMetadata";
 
 export default function SearchScreen() {
   const { catalog, syncing, error, refresh } = useDevices();
-  const router = useRouter();
   const [query, setQuery] = useState<string>("");
   const [category, setCategory] = useState<string>("all");
 
   const results = useFilteredDevices(catalog.devices, { query, category });
 
-  function handleDevicePress(device: Device) {
-    router.push({ pathname: "/device/[id]", params: { id: device.id } });
-  }
-
   return (
     <ScreenShell edges={["top", "bottom"]}>
+      <PageMetadata
+        path="/explore"
+        title="Search the firmware catalog"
+        description="Find hardware and firmware entries by device, manufacturer, project name, or tag."
+      />
       <View className="flex-1">
         <View className="border-b border-terminal-border px-4 py-3">
           <MonoText className="text-terminal-green text-base font-bold">Search catalog</MonoText>
@@ -53,7 +52,7 @@ export default function SearchScreen() {
             data={results}
             keyExtractor={(item) => item.id}
             renderItem={({ item }) => (
-              <DeviceCard device={item} onPress={handleDevicePress} />
+              <DeviceCard device={item} />
             )}
             ItemSeparatorComponent={() => <View className="h-2" />}
             contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 8, paddingBottom: 16 }}

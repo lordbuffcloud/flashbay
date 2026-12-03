@@ -4,6 +4,7 @@ import { useDevices } from "@/hooks/useDevices";
 import { MonoText } from "@/components/MonoText";
 import { ErrorState } from "@/components/ErrorState";
 import { EmptyState } from "@/components/EmptyState";
+import { PageMetadata } from "@/components/PageMetadata";
 import { ScreenShell } from "@/components/ScreenShell";
 import { openExternal } from "@/lib/openExternal";
 import { formatCategoryLabel } from "@/lib/deviceHelpers";
@@ -20,6 +21,7 @@ export default function FlashWizardScreen() {
 
   const flashables = useMemo<FlashableEntry[]>(() => {
     const out: FlashableEntry[] = [];
+
     for (const device of catalog.devices) {
       for (const firmware of device.firmware) {
         if (firmware.flashable_in_browser && firmware.flash_url && !firmware.archived) {
@@ -27,11 +29,17 @@ export default function FlashWizardScreen() {
         }
       }
     }
+
     return out.sort((a, b) => a.device.name.localeCompare(b.device.name));
   }, [catalog]);
 
   return (
     <ScreenShell edges={["top", "bottom"]}>
+      <PageMetadata
+        path="/flash"
+        title="Firmware installer directory"
+        description="Find publisher-hosted firmware installers for supported devices."
+      />
       <View className="flex-1">
         <Header isWeb={isWeb} count={flashables.length} />
         {error ? (

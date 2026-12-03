@@ -21,10 +21,13 @@
 | Project name | `flashbay` |
 | Production branch | `main` |
 | Framework preset | **None** (we configure manually) |
-| Build command | `npx expo export --platform web` |
+| Build command | `npm run build:web && npm run verify:web` |
 | Build output directory | `dist` |
 | Root directory (advanced) | `/` (leave blank) |
+| Node.js | 22 |
 | Environment variables | (none for v1) |
+
+For an existing Pages project, update the build command when rolling out the indexable export. Raw `expo export` emits the pages but not `robots.txt` or `sitemap.xml`.
 
 Click **Save and Deploy**.
 
@@ -62,7 +65,7 @@ wrangler login   # opens browser for Cloudflare OAuth
 ```bash
 # build the web target
 cd ~/Projects/flashbay
-npx expo export --platform web
+npm run build:web && npm run verify:web
 
 # create the Pages project (one-time)
 wrangler pages project create flashbay --production-branch=main
