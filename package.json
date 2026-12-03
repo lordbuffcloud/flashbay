@@ -8,6 +8,8 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
+    "build:web": "expo export --platform web && node tools/write-sitemap.mjs",
+    "verify:web": "node --test tools/verify-web-export.mjs",
     "lint": "expo lint",
     "test": "bun run verify-catalog",
     "verify": "bun run verify-catalog && bun run verify-links && bun run lint && bunx tsc --noEmit",

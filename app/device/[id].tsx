@@ -11,8 +11,15 @@ import {
   formatDeviceStatus,
   getActiveFirmware,
 } from "@/lib/deviceHelpers";
+import { PageMetadata } from "@/components/PageMetadata";
+import { getBundledCatalog } from "@/lib/fetchDevices";
 import { openExternal } from "@/lib/openExternal";
 import type { Device } from "@/types/Device";
+
+/** Exports a web document for every device in the bundled catalog. */
+export function generateStaticParams() {
+  return getBundledCatalog().devices.map(({ id }) => ({ id }));
+}
 
 export default function DeviceDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -20,12 +27,17 @@ export default function DeviceDetailScreen() {
 
   const device = useMemo(() => {
     const found = catalog.devices.find((d) => d.id === id);
+
     if (!found) return undefined;
+
     const sorted = [...found.firmware].sort((a, b) => {
       if (a.archived === true && b.archived !== true) return 1;
+
       if (b.archived === true && a.archived !== true) return -1;
+
       return b.release_date.localeCompare(a.release_date);
     });
+
     return { ...found, firmware: sorted };
   }, [catalog, id]);
 
@@ -55,6 +67,7 @@ export default function DeviceDetailScreen() {
   }
 
   const activeCount = getActiveFirmware(device).length;
+
   const mobileFlashHint = device.firmware.some(
     (f) => f.flashable_in_browser && f.flash_url && !f.archived,
   );
@@ -63,6 +76,11 @@ export default function DeviceDetailScreen() {
     <ScreenShell edges={["bottom"]}>
       <View className="flex-1">
         <Stack.Screen options={{ title: device.name }} />
+        <PageMetadata
+          path={`/device/${device.id}`}
+          title={`${device.name} firmware`}
+          description={`Browse firmware releases and source links for ${device.name} by ${device.manufacturer}.`}
+        />
         <FlatList
           data={device.firmware}
           keyExtractor={(item) => `${item.fork}-${item.name}-${item.version}`}

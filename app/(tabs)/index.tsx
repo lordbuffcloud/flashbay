@@ -1,5 +1,4 @@
 import { FlatList, Image, Platform, RefreshControl, View } from "react-native";
-import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useDevices } from "@/hooks/useDevices";
 import { useFilteredDevices } from "@/hooks/useFilteredDevices";
@@ -14,26 +13,26 @@ import { ScreenShell } from "@/components/ScreenShell";
 import { openExternal } from "@/lib/openExternal";
 import { useIsCompact, useIsWideDesktop } from "@/hooks/useLayout";
 import { images } from "@/constants/images";
-import type { Device } from "@/types/Device";
+import { PageMetadata } from "@/components/PageMetadata";
 
 const SUBMIT_URL =
   "https://github.com/lordbuffcloud/flashbay/issues/new?template=firmware-submission.yml";
 
 export default function DeviceBrowseScreen() {
   const { catalog, syncing, error, refresh } = useDevices();
-  const router = useRouter();
   const [category, setCategory] = useState<string>("all");
   const [query, setQuery] = useState<string>("");
   const wideDesktop = useIsWideDesktop();
 
   const devices = useFilteredDevices(catalog.devices, { category, query });
 
-  function handleDevicePress(device: Device) {
-    router.push({ pathname: "/device/[id]", params: { id: device.id } });
-  }
-
   return (
     <ScreenShell edges={["top", "bottom"]}>
+      <PageMetadata
+        path="/"
+        title="Device firmware catalog"
+        description="Browse a catalog of hardware devices and find stock and community firmware releases from their original publishers."
+      />
       <View className="flex-1">
         <Header />
         <View className="px-3 pt-3 pb-1 gap-2">
@@ -51,7 +50,7 @@ export default function DeviceBrowseScreen() {
             numColumns={wideDesktop ? 2 : 1}
             renderItem={({ item }) => (
               <View style={wideDesktop ? { flex: 1, maxWidth: "50%" } : undefined}>
-                <DeviceCard device={item} onPress={handleDevicePress} />
+                <DeviceCard device={item} />
               </View>
             )}
             columnWrapperStyle={wideDesktop ? { gap: 8 } : undefined}

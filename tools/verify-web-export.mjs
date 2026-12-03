@@ -11,10 +11,13 @@ const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf
 const { devices } = JSON.parse(read("data/devices.json"));
 
 function assertMetadata(html, path) {
-  assert.match(html, /<title\b[^>]*>[^<]+<\/title>/);
-  assert.match(html, /<meta\b[^>]+name="description"[^>]+content="[^"]+"/);
-  assert.ok(html.includes(`rel="canonical" href="${origin}${path}"`), path);
-  assert.match(html, /<meta\b[^>]+property="og:title"[^>]+content="[^"]+"/);
+  const head = html.slice(0, html.indexOf("</head>"));
+  const has = (pattern) => assert.ok(pattern.test(head), `${path}: missing ${pattern}`);
+
+  has(/<title\b[^>]*>[^<]+<\/title>/);
+  has(/<meta\b[^>]+name="description"[^>]+content="[^"]+"/);
+  has(/<meta\b[^>]+property="og:title"[^>]+content="[^"]+"/);
+  assert.ok(head.includes(`rel="canonical" href="${origin}${path}"`), `${path}: wrong canonical`);
 }
 
 test("browse and search publish metadata and crawlable device links", () => {
@@ -23,6 +26,10 @@ test("browse and search publish metadata and crawlable device links", () => {
     assertMetadata(html, path);
     assert.match(html, /<a\b[^>]+href="\/device\/[a-z0-9-]+"/);
   }
+});
+
+test("the installer directory has its own page metadata", () => {
+  assertMetadata(read("dist/flash.html"), "/flash");
 });
 
 test("each catalog device exports its own HTML and canonical URL", () => {
